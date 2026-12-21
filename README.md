@@ -112,6 +112,8 @@ Two things jumped out at me. First, nobody is fully hands-free: every agent need
 - [N.E.K.O](https://github.com/Project-N-E-K-O/N.E.K.O) - Desktop companion with full-duplex voice and barge-in, Live2D, VRM or MMD avatars, and an agent HUD that dispatches and cancels computer-use, browser and OpenClaw tasks.
 - [AIRI](https://github.com/moeru-ai/airi) - Self-hosted Live2D and VRM companion for web, desktop and mobile with always-on voice, sub-agents such as its Minecraft player, and an approval-gated computer-use service.
 
+- [Muse-Native-Live](https://github.com/jadhavJester/Muse-Native-Live) - Always-on Jarvis for Windows: offline Vosk wake word (custom words supported), Gemini Live speech in 85+ languages, Siri-style top-center overlay with live captions, multilingual voice stop, and a personal muse.ai agent as the brain (Gmail, GitHub, LinkedIn and scheduled tasks by voice) plus local Windows control. One-line installer, MIT licensed; needs a Muse account and a Gemini API key.
+
 ### Omarchy
 
 Install with `omarchy plugin add <repo>`. Omarchy runs on x86_64 PCs and, thanks to [Omarchy M](https://omarchy.org/news/2026/09/introducing-omarchy-m/), on Apple silicon Macs, too.
