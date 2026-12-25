@@ -19,3 +19,5 @@ A small, curated subset of what the September 2026 lab run produced, organized b
 | [Local voice server](voice-server/) | Latency, barge-in and `response.cancel` results for the local OpenAI-compatible Realtime server, and the REST speech-to-text and text-to-speech round trip. |
 
 `macos-vm-transcripts.txt` summarizes what each Mac app said, from the recordings of the VM's virtual speaker.
+
+Later rounds have their own folders: [October 6](2026-10-06-retest/README.md), [November](reverification-2026-11-12/README.md) [December 24](2026-12-24-retest/README.md), which holds the testers' reports, and [December 25](2026-12-25-lab-services/README.md), with real Codex and Claude Code.

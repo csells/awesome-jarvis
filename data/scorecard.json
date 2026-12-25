@@ -6,7 +6,7 @@
       "platform": "macOS, iOS, Android, server",
       "repo": "openclaw/openclaw",
       "url": "https://github.com/openclaw/openclaw",
-      "section": "Jarvis Agents › Open Source",
+      "section": "Jarvis Agents › Cross-Platform",
       "scores": {
         "voice": "full",
         "handsFree": "partial",
@@ -14,8 +14,8 @@
         "oversight": "full"
       },
       "tested": "partial",
-      "testedAt": "2026-11-16",
-      "testedVersion": "v2026.11.4",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v2026.12.20",
       "watchOut": "Auto-runs by default; saves learned skills; voice partial"
     },
     {
@@ -23,24 +23,24 @@
       "platform": "Linux, macOS, Windows",
       "repo": "NousResearch/hermes-agent",
       "url": "https://github.com/NousResearch/hermes-agent",
-      "section": "Jarvis Agents › Open Source",
+      "section": "Jarvis Agents › Cross-Platform",
       "scores": {
         "voice": "full",
-        "handsFree": "partial",
+        "handsFree": "full",
         "visual": "full",
         "oversight": "full"
       },
       "tested": "hands-on",
-      "testedAt": "2026-09-27",
-      "testedVersion": "v2026.9.24",
-      "watchOut": "Auto-approves some commands, can adopt your Claude Code login"
+      "testedAt": "2026-12-25",
+      "testedVersion": "v1.1.0",
+      "watchOut": "Deletes without asking by default; can restart stopped work"
     },
     {
       "name": "Qwen Audio Agent",
       "platform": "macOS, Windows, Linux",
       "repo": "QwenAudio/qwen-audio-agent",
       "url": "https://github.com/QwenAudio/qwen-audio-agent",
-      "section": "Jarvis Agents › Open Source",
+      "section": "Jarvis Agents › Cross-Platform",
       "scores": {
         "voice": "full",
         "handsFree": "partial",
@@ -48,9 +48,9 @@
         "oversight": "partial"
       },
       "tested": "partial",
-      "testedAt": "2026-11-16",
-      "testedVersion": "v2.1.0",
-      "watchOut": "Codex cancel leaves work running; approvals cover whole tasks"
+      "testedAt": "2026-12-24",
+      "testedVersion": "v2.2.0",
+      "watchOut": "Long Codex commands outlive cancel; one approval per task"
     },
     {
       "name": "JARVIS for Claude Code",
@@ -64,10 +64,10 @@
         "visual": "full",
         "oversight": "full"
       },
-      "tested": "hands-on",
-      "testedAt": "2026-09-27",
+      "tested": "partial",
+      "testedAt": "2026-12-25",
       "testedVersion": "16e37bd",
-      "watchOut": "Skips permissions, Fish Audio key, non-commercial"
+      "watchOut": "Skips permissions; paid voice; no wake word; non-commercial"
     },
     {
       "name": "Sutando",
@@ -88,62 +88,11 @@
       "watchOut": "Skips permissions; Stop Core left worker running; Gemini key"
     },
     {
-      "name": "OpenClicky",
+      "name": "herdr-voice",
       "platform": "macOS",
-      "repo": "jasonkneen/openclicky",
-      "url": "https://github.com/jasonkneen/openclicky",
+      "repo": "brogrammerMW/herdr-voice",
+      "url": "https://github.com/brogrammerMW/herdr-voice",
       "section": "Jarvis Agents › macOS",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "full",
-        "oversight": "full"
-      },
-      "tested": "code",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Codex has full access, paid voice keys"
-    },
-    {
-      "name": "N.E.K.O",
-      "platform": "Windows, macOS, Linux",
-      "repo": "Project-N-E-K-O/N.E.K.O",
-      "url": "https://github.com/Project-N-E-K-O/N.E.K.O",
-      "section": "Jarvis Agents › Open Source",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "full",
-        "oversight": "full"
-      },
-      "tested": "code",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Free tier uses the project's server"
-    },
-    {
-      "name": "AIRI",
-      "platform": "Web, Windows, macOS, Linux",
-      "repo": "moeru-ai/airi",
-      "url": "https://github.com/moeru-ai/airi",
-      "section": "Jarvis Agents › Open Source",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "full",
-        "oversight": "partial"
-      },
-      "tested": "partial",
-      "testedAt": "2026-11-16",
-      "testedVersion": "v0.15.4",
-      "watchOut": "Analytics on; tested Pocket playback incompatible"
-    },
-    {
-      "name": "hey-jarvis",
-      "platform": "Omarchy",
-      "repo": "Atzingen/hey-jarvis",
-      "url": "https://github.com/Atzingen/hey-jarvis",
-      "section": "Jarvis Agents › Omarchy",
       "scores": {
         "voice": "full",
         "handsFree": "partial",
@@ -151,9 +100,129 @@
         "oversight": "partial"
       },
       "tested": "hands-on",
-      "testedAt": "2026-09-27",
-      "testedVersion": "d6ebaa6",
-      "watchOut": "Consent window needs a click"
+      "testedAt": "2026-12-25",
+      "testedVersion": "1f0df56",
+      "watchOut": "Says \"stopped\" while the agent keeps running; one author"
+    },
+    {
+      "name": "N.E.K.O",
+      "platform": "Windows, macOS, Linux",
+      "repo": "Project-N-E-K-O/N.E.K.O",
+      "url": "https://github.com/Project-N-E-K-O/N.E.K.O",
+      "section": "Jarvis Agents › Cross-Platform",
+      "scores": {
+        "voice": "partial",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "partial",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v0.9.1",
+      "watchOut": "OpenClaw cancel and approvals fail; telemetry on by default"
+    },
+    {
+      "name": "AIRI",
+      "platform": "Web, Windows, macOS, Linux",
+      "repo": "moeru-ai/airi",
+      "url": "https://github.com/moeru-ai/airi",
+      "section": "Jarvis Agents › Cross-Platform",
+      "scores": {
+        "voice": "full",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "hands-on",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v0.16.2",
+      "watchOut": "Analytics on; Stop leaves approved commands running"
+    },
+    {
+      "name": "isair/jarvis",
+      "platform": "macOS, Windows, Linux",
+      "repo": "isair/jarvis",
+      "url": "https://github.com/isair/jarvis",
+      "section": "Jarvis Agents › Cross-Platform",
+      "scores": {
+        "voice": "full",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "partial",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v2.10.1",
+      "watchOut": "No approvals; Stop and Cancel leave running work going"
+    },
+    {
+      "name": "OpenJarvis",
+      "platform": "macOS, Windows, Linux",
+      "repo": "open-jarvis/OpenJarvis",
+      "url": "https://github.com/open-jarvis/OpenJarvis",
+      "section": "Jarvis Agents › Cross-Platform",
+      "scores": {
+        "voice": "partial",
+        "handsFree": "none",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "partial",
+      "testedAt": "2026-12-25",
+      "testedVersion": "desktop-v1.0.5",
+      "tagPattern": "^desktop-v",
+      "watchOut": "Pause leaves work running; writes files without asking"
+    },
+    {
+      "name": "hey-jarvis",
+      "platform": "Omarchy",
+      "repo": "Atzingen/hey-jarvis",
+      "url": "https://github.com/Atzingen/hey-jarvis",
+      "section": "Jarvis Agents › Linux",
+      "scores": {
+        "voice": "full",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "v2.5.0",
+      "watchOut": "Cancel can leave work running; Codex consent never opens"
+    },
+    {
+      "name": "Newelle",
+      "platform": "Linux (GNOME)",
+      "repo": "qwersyk/Newelle",
+      "url": "https://github.com/qwersyk/Newelle",
+      "section": "Jarvis Agents › Linux",
+      "scores": {
+        "voice": "full",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "partial",
+      "testedAt": "2026-12-24",
+      "testedVersion": "1.6.2",
+      "watchOut": "Stop leaves approved commands running; click to approve"
+    },
+    {
+      "name": "OpenUltron",
+      "platform": "Windows, web",
+      "repo": "codeWithNitish01/OpenUltron",
+      "url": "https://github.com/codeWithNitish01/OpenUltron",
+      "section": "Jarvis Agents › Windows",
+      "scores": {
+        "voice": "full",
+        "handsFree": "partial",
+        "visual": "full",
+        "oversight": "partial"
+      },
+      "tested": "partial",
+      "testedAt": "2026-12-24",
+      "testedVersion": "a28c507",
+      "watchOut": "Only Esc twice stops PC control; Pause leaves commands going"
     },
     {
       "name": "Operit",
@@ -162,152 +231,84 @@
       "url": "https://github.com/AAswordman/Operit",
       "section": "Jarvis Agents › Android",
       "scores": {
-        "voice": "full",
+        "voice": "partial",
         "handsFree": "partial",
         "visual": "full",
         "oversight": "partial"
       },
       "tested": "partial",
-      "testedAt": "2026-09-27",
+      "testedAt": "2026-12-24",
       "testedVersion": "v1.12.2",
-      "watchOut": "Bundled APKs, root or Shizuku, \"O\" wake phrase"
+      "watchOut": "Wakes on \"O\"; voice can't interrupt, approve or cancel"
     },
     {
       "name": "Happy",
       "platform": "iOS, Android, web, macOS",
       "repo": "slopus/happy",
       "url": "https://github.com/slopus/happy",
-      "section": "Mission Control › Voice Oversight",
+      "section": "Mission Control",
       "scores": {
-        "voice": "full",
+        "voice": "partial",
         "handsFree": "partial",
         "visual": "full",
-        "oversight": "full"
+        "oversight": "partial"
       },
       "tested": "partial",
-      "testedAt": "2026-09-27",
-      "testedVersion": "Happy CLI 1.2.5",
+      "testedAt": "2026-12-25",
+      "testedVersion": "cli-1.2.8",
       "tagPattern": "^cli-",
-      "watchOut": "Paid voice after 20 minutes, analytics on"
+      "watchOut": "Abort leaves Codex running; starts Claude in Auto mode"
     },
     {
       "name": "Paseo",
       "platform": "Desktop, mobile, web",
       "repo": "getpaseo/paseo",
       "url": "https://github.com/getpaseo/paseo",
-      "section": "Mission Control › Voice Oversight",
+      "section": "Mission Control",
       "scores": {
-        "voice": "full",
+        "voice": "partial",
         "handsFree": "partial",
         "visual": "full",
         "oversight": "full"
       },
       "tested": "partial",
-      "testedAt": "2026-11-16",
-      "testedVersion": "0.16.0",
-      "watchOut": "Voice needs setup; speech approvals vary by mode"
+      "testedAt": "2026-12-25",
+      "testedVersion": "0.22.4",
+      "watchOut": "May approve its own sub-agents; local speech drops turns"
     },
     {
-      "name": "TapQ",
-      "platform": "macOS, AirPods",
-      "repo": "spaceamoeba-t/tapq",
-      "url": "https://github.com/spaceamoeba-t/tapq",
-      "section": "Mission Control › Voice Oversight",
+      "name": "QwenPaw",
+      "platform": "Server, web, desktop",
+      "repo": "agentscope-ai/QwenPaw",
+      "url": "https://github.com/agentscope-ai/QwenPaw",
+      "section": "Mission Control",
       "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "none",
-        "oversight": "full"
-      },
-      "tested": "hands-on",
-      "testedAt": "2026-09-27",
-      "testedVersion": "0.5.0-beta.2",
-      "watchOut": "Its sessions skip permissions, OpenAI key to converse"
-    },
-    {
-      "name": "ChatGPT and Codex",
-      "platform": "Desktop, mobile, web",
-      "repo": null,
-      "url": "https://learn.chatgpt.com/docs/features/voice",
-      "section": "Jarvis Agents › Commercial",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "full",
-        "oversight": "full"
-      },
-      "tested": "docs",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Approvals on screen only"
-    },
-    {
-      "name": "Claude",
-      "platform": "Desktop, mobile, web",
-      "repo": null,
-      "url": "https://claude.com/docs/cowork/guide/dispatch",
-      "section": "Jarvis Agents › Commercial",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
+        "voice": "partial",
+        "handsFree": "none",
         "visual": "partial",
         "oversight": "full"
       },
-      "tested": "docs",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Voice mode is beta"
+      "tested": "partial",
+      "testedAt": "2026-12-25",
+      "testedVersion": "v2.3.1",
+      "watchOut": "Silent console; approves coding agents itself; telemetry on"
     },
     {
-      "name": "Gemini",
-      "platform": "Mobile, Mac, web",
-      "repo": null,
-      "url": "https://gemini.google/overview/agent/spark/",
-      "section": "Jarvis Agents › Commercial",
+      "name": "Moltis",
+      "platform": "Server, web",
+      "repo": "moltis-org/moltis",
+      "url": "https://github.com/moltis-org/moltis",
+      "section": "Mission Control",
       "scores": {
-        "voice": "full",
+        "voice": "partial",
         "handsFree": "partial",
         "visual": "partial",
-        "oversight": "full"
-      },
-      "tested": "docs",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Spark needs Pro or Ultra"
-    },
-    {
-      "name": "Perplexity Comet",
-      "platform": "Desktop, Android",
-      "repo": null,
-      "url": "https://www.perplexity.ai/comet",
-      "section": "Jarvis Agents › Commercial",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "partial",
-        "oversight": "full"
-      },
-      "tested": "docs",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Parallel tasks need Max"
-    },
-    {
-      "name": "Microsoft Copilot",
-      "platform": "Windows",
-      "repo": null,
-      "url": "https://support.microsoft.com/en-us/topic/getting-started-with-copilot-on-windows-1159c61f-86c3-4755-bf83-7fbff7e0982d",
-      "section": "Jarvis Agents › Commercial",
-      "scores": {
-        "voice": "full",
-        "handsFree": "partial",
-        "visual": "full",
         "oversight": "partial"
       },
-      "tested": "docs",
-      "testedAt": "2026-09-26",
-      "testedVersion": null,
-      "watchOut": "Actions are experimental"
+      "tested": "partial",
+      "testedAt": "2026-12-25",
+      "testedVersion": "20261023.01",
+      "watchOut": "Stop leaves commands running; approvals easy to bypass"
     }
   ]
 }

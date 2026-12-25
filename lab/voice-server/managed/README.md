@@ -10,7 +10,7 @@ Example private endpoint:
 
 `https://voice.example.internal`
 
-Tailscale Serve terminates HTTPS; it is available inside the tailnet, not through Funnel. Backends bind only to loopback: gateway 18800, realtime 18765, STT/TTS 18766, dedicated Ollama 18768. The dedicated model process shares the existing model cache but does not own the host's other Ollama process.
+HTTPS ends outside this service. The example below uses Tailscale Serve, which stays inside the tailnet; any authenticated HTTPS gateway works. Look the current address up in your service registry rather than hardcoding it, because the host and gateway can change. Backends bind only to loopback: gateway 18800, realtime 18765, STT/TTS 18766, dedicated Ollama 18768. The dedicated model process shares the existing model cache but does not own the host's other Ollama process.
 
 The installation lives in `~/Library/Application Support/JarvisVoice`, outside thread storage. It has versioned releases, copied pinned Python environments/model cache, a `current` symlink, private credentials, and bounded rotating logs. The existing lock files pin the speech dependencies; the realtime source pin is `87725778a0eb736306e8b8ccdfd3ac4ab82c1503`. Hugging Face model downloads are disabled; the existing durable home-directory Torch and NLTK caches are also reused. Model: `qwen2.5:7b-instruct-q4_K_M`; STT: Parakeet TDT 0.6B v3; TTS: Pocket.
 

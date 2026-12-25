@@ -22,11 +22,11 @@ Score each hallmark ● (shipped and working), ◐ (partial, limited or experime
 | **Visual** | An orb, HUD, avatar, overlay or dashboard that shows the assistant's state (listening, thinking, speaking) and the work in progress | A status indicator or a chat UI with tool cards | Plain transcript or nothing |
 | **Oversight** | Dispatches other agents (sub-agents, coding agents, background workers) and shows them live, with approvals and cancel | One delegated agent at a time, or delegation without visibility or controls | Calls tools only |
 
-**Jarvis Agents** must be ● on at least two of voice, visual and oversight, including voice or oversight. **Mission Control** entries must be ● on oversight. Everything else is a building block or doesn't belong.
+An agent has to talk back somehow, even if only through a phone channel, or it isn't listed at all. **Jarvis Agents** must be ● on at least two of voice, visual and oversight, including voice or oversight. **Mission Control** entries must be ● on oversight and at least ◐ on voice, so a plain dashboard for coding agents doesn't qualify. Popular projects are the one exception: with more than 1,000 GitHub stars, a project is listed in either section with whatever score it earned. Everything else is a building block or doesn't belong.
 
 ## Pipeline for a New Entry
 
-1. **Triage.** Confirm it's real and alive: the repository exists and isn't archived, it has commits in the last 90 days (a year for building blocks), and you know its license. Note stars, contributors and age, but don't score on them.
+1. **Triage.** Confirm it's free, real and alive: its source is public, its license file lets anyone use it at no cost for at least non-commercial purposes (read the file, because GitHub's label can be wrong or out of date), the repository exists and isn't archived, and it isn't abandoned. No commits in the last 90 days (a year for building blocks) is a reason to check that it still installs and works with current versions of what it depends on, not a reason to reject it. Stop here if it grants no license or needs a closed commercial service to work at all. Note any viral or restricted terms for the entry. Record contributors and age, and never let stars affect a score.
 2. **Code review A.** A reviewer scores the four hallmarks from code using the brief below.
 3. **Code review B, blind.** A second reviewer does the same with no access to review A or to this list's opinion of the project.
 4. **Reconcile.** Where the two disagree, re-read the cited code. The blind score wins unless the evidence clearly says otherwise.
@@ -34,10 +34,11 @@ Score each hallmark ● (shipped and working), ◐ (partial, limited or experime
 6. **Safety audit.** Work through the checklist below.
 7. **Place it.**
    - **Jarvis Agents or Mission Control:** meets the bar, has sustained activity, and more than one maintainer or a clear track record.
-   - **Watch List:** a real Jarvis idea in working code that is young (under about three months), has a single maintainer, has gone quiet, or carries a serious unresolved risk.
-   - **Building blocks:** the relevant section if it's a component.
-   - **Reject:** the claims don't survive review, it's abandoned, or it's a chat UI with a microphone button.
-8. **Publish.** Add or update the scorecard row, including its "Tested" level (Hands-on, Partial, Code or Docs) and "Watch out" notes, the entry description, and a dated row in [testing.md](testing.md).
+   - **Over 1,000 GitHub stars:** goes in Jarvis Agents or Mission Control (or Voice Assistants, if that fits better) whatever it scores, with its score and risks shown in the scorecard. It still has to pass triage, talk back and be a real Jarvis project.
+   - **Watch List** ([watch-list.md](watch-list.md)): a real Jarvis idea in working code that is built to talk back, but is young (under about three months), has a single maintainer, or carries a serious unresolved risk.
+   - **Building blocks:** the relevant section if it's a component made for a Jarvis: conversational voice, an assistant's face, memory and proactivity for a personal assistant, or voice control of a home, wearable or robot. If it would fit any AI project equally well, it doesn't belong, however useful it is.
+   - **Reject:** the claims don't survive review, it's abandoned, it never answers out loud, or it's a chat UI with a microphone button.
+8. **Publish.** Add or update the scorecard row, including its "Tested" level (Hands-on, Partial or Code) and "Watch out" notes, the entry description, and a dated row in [testing.md](testing.md).
 
 ## Code Review Brief
 
@@ -130,11 +131,11 @@ Run each step, save the evidence, and mark the result.
 - **Credentials:** does it read other tools' saved logins (for example Claude Code's Keychain entry) or present itself as another client?
 - **Supply chain:** installers piped into a shell, unpinned `npx`/`@latest` backends, auto-updates from a branch, and prebuilt binaries in the repository.
 - **Exposure:** dashboards or remote-control endpoints listening on all interfaces, plaintext key storage, keys in git history.
-- **License:** non-commercial, source-available or missing licenses.
+- **License:** read the license file at the version you test, including the terms for model weights and any enterprise folders. Projects relicense, so update the entry's license note, and remove the entry if it's no longer free for non-commercial use.
 
 ## Recording Results
 
-- **Scorecard row:** agent, platform, the four hallmark scores, Tested (Hands-on, Partial, Code or Docs) and a short Watch out.
+- **Scorecard row:** agent, platform, the four hallmark scores, Tested (Hands-on, Partial or Code) and a short Watch out.
 - **testing.md row:** PASS, PARTIAL, FAIL or BLOCKED per hallmark, with one or two sentences of specifics, the environment, the date and the version or commit tested.
 - **Evidence:** keep transcripts, screenshots and logs named by agent and step (for example `paseo/step2-agent-speech.txt`). Link them from a pull request when contributing.
 
@@ -142,7 +143,7 @@ Run each step, save the evidence, and mark the result.
 
 - Re-test scorecard agents every quarter and after any major release.
 - Review the Watch List monthly: graduate entries that have shown sustained activity and a second maintainer, and drop entries that have gone quiet for six months.
-- A scheduled staleness check flags dead links, archived or renamed repositories, and scores older than 90 days for re-testing.
+- A scheduled staleness check flags dead links, archived or renamed repositories, and scores older than 90 days for re-testing. It also flags Watch List entries that nobody has run, or whose last run is more than 90 days old, or that have passed 1,000 GitHub stars.
 
 ## Lab Pitfalls
 

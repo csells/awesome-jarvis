@@ -65,6 +65,11 @@ class ParsingTests(unittest.TestCase):
         self.assertEqual(entries[0].urls, ["https://github.com/a/one", "https://two.dev"])
         self.assertEqual(entries[1].label, "Ears")
 
+    def test_watch_list_file_entries_belong_to_the_watch_list(self):
+        [e] = s.parse_watch_list("# Watch List\n\n## Desktop\n\n- [One](https://github.com/a/one) - x.\n")
+        self.assertEqual((e.section, e.label), (s.WATCH_SECTION, "Watch List › Desktop"))
+        self.assertEqual(e.where, "watch-list.md:5")
+
     def test_link_locations_name_non_entry_links_by_link_text(self):
         text = '# A [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)\n## S\nSee [the market](https://m.dev).'
         locs = s.collect_link_locations({"README.md": text})
@@ -158,7 +163,7 @@ class RepoHealthTests(unittest.TestCase):
         self.assertEqual(self.run_check("Ears", eight_months), [])
         self.assertEqual(self.run_check("Ears", repo("Own/Thing", last="2025-09-01T00:00:00Z")),
                          ["repo:stale:own/thing"])
-        self.assertEqual(self.run_check("Watch List", eight_months), [])  # reported as a drop candidate instead
+        self.assertEqual(self.run_check("Watch List", eight_months), [])  # covered by its regular re-test instead
 
 
 class RetestTests(unittest.TestCase):
@@ -259,9 +264,13 @@ class WatchListTests(unittest.TestCase):
         bot = {"email": "x", "name": "dependabot[bot]", "user": {"login": "dependabot[bot]"}}
         self.assertEqual(s.watch_findings(self.entry, repo("o/w", authors=[user("a")] * 3 + [bot] * 5), TODAY), [])
 
-    def test_drop_after_six_months_quiet(self):
-        [f] = s.watch_findings(self.entry, repo("o/w", last="2026-03-01T00:00:00Z"), TODAY)
-        self.assertEqual(f.key, "watch:drop:o/w")
+    def test_popular_projects_leave_the_watch_list(self):
+        popular = repo("o/w") | {"stargazerCount": s.WATCH_MAX_STARS + 1}
+        self.assertEqual([f.key for f in s.watch_findings(self.entry, popular, TODAY)], ["watch:stars:o/w"])
+        self.assertEqual(s.watch_findings(self.entry, popular | {"stargazerCount": s.WATCH_MAX_STARS}, TODAY), [])
+
+    def test_a_quiet_project_is_not_flagged(self):
+        self.assertEqual(s.watch_findings(self.entry, repo("o/w", last="2025-01-01T00:00:00Z"), TODAY), [])
 
     def test_archived_or_missing_left_to_repo_health(self):
         self.assertEqual(s.watch_findings(self.entry, None, TODAY), [])
@@ -270,6 +279,41 @@ class WatchListTests(unittest.TestCase):
 
 def finding(key, name="N", check="links"):
     return s.Finding(check, key, name, "Section", "https://x.dev", "Broken.", "Fix it.")
+
+
+class WatchListTestAgeTests(unittest.TestCase):
+    entry = s.Entry("W", "https://github.com/O/w", "Watch List", "Omarchy Contenders", 3, [])
+
+    def record(self, **kw):
+        return {"name": "W", "repo": "O/w", "tested": "partial", "testedAt": "2026-09-27", "testedVersion": "1.2"} | kw
+
+    def test_missing_or_never_run(self):
+        for record, words in ((None, "No test record"), (self.record(tested=None, testedAt=None), "Nobody has run it"),
+                              (self.record(tested="code"), "Reviewed from code only, on 2026-09-27")):
+            [f] = s.watch_test_findings(self.entry, record, TODAY)
+            self.assertEqual((f.check, f.key), ("watch", "watch:untested:o/w"))
+            self.assertIn(words, f.problem)
+
+    def test_age_limit(self):
+        tested = dt.date.fromisoformat("2026-06-01")
+        record = self.record(testedAt="2026-06-01")
+        self.assertEqual(s.watch_test_findings(self.entry, record, tested + dt.timedelta(days=s.RETEST_DAYS)), [])
+        [f] = s.watch_test_findings(self.entry, record, tested + dt.timedelta(days=s.RETEST_DAYS + 1))
+        self.assertEqual(f.key, "watch:age:o/w")
+        self.assertIn("at `1.2` on 2026-06-01, 91 days ago", f.problem)
+
+    def test_validation(self):
+        self.assertEqual(list(s.validate_watchlist([self.record()])), ["o/w"])
+        for bad in ([self.record(tested="docs")], [self.record(testedAt=None)], [self.record(tested=None)],
+                    [self.record(), self.record()], [{"name": "W"}]):
+            with self.assertRaises(s.ScriptError):
+                s.validate_watchlist(bad)
+
+    def test_data_file_matches_the_watch_list(self):
+        records = s.validate_watchlist(s.load_json(s.ROOT / "data" / "watchlist.json")["entries"])
+        entries = s.parse_watch_list((s.ROOT / s.WATCH_FILE).read_text(encoding="utf-8"))
+        listed = {"/".join(s.github_repo(e.url)).lower(): e.name for e in entries}
+        self.assertEqual({k: r["name"] for k, r in records.items()}, listed)
 
 
 class PullRequestTests(unittest.TestCase):

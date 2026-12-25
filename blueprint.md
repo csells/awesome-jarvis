@@ -1,6 +1,6 @@
 # Jarvis Blueprint
 
-A reference architecture for a real-life J.A.R.V.I.S. and three ways to build one. Every component named here is linked from the [main list](README.md).
+A reference architecture for a real-life J.A.R.V.I.S. and three ways to build one. Parts made for a Jarvis are linked from the [main list](README.md). General-purpose parts, such as model servers and memory layers, are linked here. The coding agents and cloud models are whichever ones you already use.
 
 ## The Loop
 
@@ -43,16 +43,16 @@ Private and offline. A Mac mini with 32 GB or more of memory is enough.
 
 | Layer | Pick |
 |---|---|
-| Ears | Silero VAD + Smart Turn → Parakeet through mlx-audio (add openWakeWord in front with a little glue code) |
-| Talker | Pipecat voice loop with a Pydantic AI agent inside, on Ollama or MLX LM running a Qwen or gpt-oss model |
-| Workers | Claude Code or Codex driven over the Agent Client Protocol, or Pydantic AI sub-agents |
-| Memory | Mem0 or Basic Memory |
-| Hands | MCP servers: Playwright MCP, Home Assistant MCP Server |
-| Voice | Kokoro or Pocket TTS |
-| Screen | ElevenLabs UI or LiveKit Agents UI orb in a small always-on-top window, plus Pixel Agents or Claude HUD for the workers |
+| Ears | [Silero VAD](https://github.com/snakers4/silero-vad) + Smart Turn → [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) through [mlx-audio](https://github.com/Neywa-Labs/mlx-audio) (add openWakeWord in front with a little glue code) |
+| Talker | Pipecat voice loop with a [Pydantic AI](https://github.com/pydantic/pydantic-ai) agent inside, on [Ollama](https://github.com/ollama/ollama) or [MLX LM](https://github.com/ml-explore/mlx-lm) running a Qwen or [gpt-oss](https://github.com/openai/gpt-oss) model |
+| Workers | Claude Code or Codex driven over the [Agent Client Protocol](https://agentclientprotocol.com/), or Pydantic AI sub-agents |
+| Memory | [Mem0](https://github.com/mem0ai/mem0) or [Basic Memory](https://github.com/basicmachines-co/basic-memory) |
+| Hands | MCP servers: [Playwright MCP](https://github.com/microsoft/playwright-mcp), Home Assistant MCP Server |
+| Voice | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) or [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) |
+| Screen | ElevenLabs UI or LiveKit Agents UI orb in a small always-on-top window, plus [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents) or [Claude HUD](https://github.com/jarrodwatts/claude-hud) for the workers |
 | Proactivity | A cron job that runs the agent against a checklist every 30 minutes |
 
-For a head start, study [GLaDOS](https://github.com/dnhkng/GLaDOS) and [isair/jarvis](https://github.com/isair/jarvis) for the voice loop, and OpenLive for local voice driving ACP agents. If you want a native macOS app instead of Python, FluidAudio gives you streaming Parakeet, Kokoro and echo cancellation on the Neural Engine.
+For a head start, study [GLaDOS](https://github.com/dnhkng/GLaDOS) and [isair/jarvis](https://github.com/isair/jarvis) for the voice loop, and OpenLive for local voice driving ACP agents. If you want a native macOS app instead of Python, [FluidAudio](https://github.com/FluidInference/FluidAudio) gives you streaming Parakeet, Kokoro and echo cancellation on the Neural Engine.
 
 ### 2. Home Assistant–Centric
 
@@ -60,34 +60,34 @@ For a Jarvis that lives in the house and talks to everyone in it.
 
 | Layer | Pick |
 |---|---|
-| Body | Home Assistant + Voice Preview Edition or Satellite1 in each room |
-| Ears | microWakeWord on the device → Speech-to-Phrase or faster-whisper via Wyoming |
+| Body | [Home Assistant](https://github.com/home-assistant/core) + Voice Preview Edition or Satellite1 in each room |
+| Ears | microWakeWord on the device → Speech-to-Phrase or [faster-whisper](https://github.com/SYSTRAN/faster-whisper) via Wyoming |
 | Talker | Home Assistant conversation agent backed by Ollama (Home LLM) or a cloud model |
-| Eyes | Frigate + LLM Vision; Bermuda for who is in which room |
+| Eyes | [Frigate](https://github.com/blakeblackshear/frigate) + LLM Vision; [Bermuda](https://github.com/agittins/bermuda) for who is in which room |
 | Voice | Piper |
-| Screen | View Assist on wall tablets, MagicMirror² in the hallway |
+| Screen | Voice Satellite Card on wall tablets, [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) in the hallway |
 | Workers | Hermes Agent or OpenClaw connected through the Home Assistant MCP Server for anything beyond the house |
-| Proactivity | Automations that call Assist start_conversation to speak first and AI Task to reason about camera snapshots |
+| Proactivity | Automations that call Assist start_conversation to speak first and [AI Task](https://www.home-assistant.io/integrations/ai_task/) to reason about camera snapshots |
 
-### 3. Cloud-First Butler
+### 3. Cloud-Model Butler
 
-The best quality right now, if you're willing to trust a provider with your data.
+Open-source software throughout, with a hosted model doing the thinking and talking, if you're willing to trust a provider with your data.
 
 | Layer | Pick |
 |---|---|
-| Talker | OpenClaw's Talk mode, or the OpenAI Realtime API or Gemini Live API through LiveKit Agents or Pipecat with one `delegate` tool that forwards work to the harness |
+| Talker | OpenClaw's Talk mode, or a hosted realtime voice model through LiveKit Agents or Pipecat with one `delegate` tool that forwards work to the harness |
 | Harness | OpenClaw or Hermes Agent for chat channels, memory, skills, heartbeats and sub-agents |
 | Workers | Claude Code and Codex over ACP from the harness, overseen from Paseo or Happy on your phone |
-| Hands | Composio or Zapier MCP for SaaS, ha-mcp for the house, browser-use or Claude in Chrome for the web |
-| Memory | The harness's own memory files plus Graphiti for a temporal knowledge graph |
-| Screen | The harness's dashboard or HUD on the desktop, Meta Ray-Ban Display or Even G2 glasses on the go |
-| Capture | Screenpipe on the desktop, Omi on your lapel |
+| Hands | MCP servers for SaaS, ha-mcp for the house, [browser-use](https://github.com/browser-use/browser-use) for the web |
+| Memory | The harness's own memory files plus [Graphiti](https://github.com/getzep/graphiti) for a temporal knowledge graph |
+| Screen | The harness's dashboard or HUD on the desktop, glasses running MentraOS on the go |
+| Capture | Omi on the desktop and on your lapel |
 
-Don't want to build? Install a finished one from the [Jarvis Agents](README.md#jarvis-agents) section. On Omarchy, `omarchy plugin add` hey-jarvis or omavoice and you'll be talking to Claude Code within minutes.
+Don't want to build? Install a finished one from the [Jarvis Agents](README.md#jarvis-agents) section. On Omarchy, `omarchy plugin add` hey-jarvis and you'll be talking to Claude Code within minutes.
 
 ## Design Notes
 
-- **Give it a persona, but not someone else's voice.** Voice design from a text prompt (VoxCPM, Qwen3-TTS, OpenAI TTS instructions) can give you a dry British butler without cloning an actor.
+- **Give it a persona, but not someone else's voice.** Voice design from a text prompt ([VoxCPM](https://github.com/OpenBMB/VoxCPM), [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), [OmniVoice](https://github.com/k2-fsa/OmniVoice)) can give you a dry British butler without cloning an actor.
 - **Separate talking from working.** Keep the voice loop fast and hand long tasks to workers that report back. See Talker-Reasoner and Asynchronous Tool Usage in the research section.
 - **Make the staff visible.** Show which workers are running, which are blocked on you, and what they did. A spoken summary plus a glanceable HUD beats a scrolling log.
 - **Set its authority explicitly.** Decide which actions need confirmation, such as sending email, spending money, pushing code or unlocking doors. Enforce that in the tool layer rather than the prompt, surface each approval where you are (voice, phone, HUD), and keep an audit log.

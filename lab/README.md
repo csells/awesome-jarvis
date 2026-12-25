@@ -4,7 +4,7 @@ Scripts, images and configs for testing voice agents hands-on, the practical com
 
 The lab feeds speech into a **virtual microphone**, records what the agent says from a **virtual speaker**, transcribes it, and screenshots the agent's visual state. Nothing needs a physical mic, speaker or display, so an AI agent can drive most of it.
 
-It was built on an Apple silicon Mac mini (M4, 32 GB, macOS 26). The Docker images are arm64; the VM tracks need Apple silicon.
+It was built on an Apple silicon Mac mini (M4, 32 GB, macOS 26). The base Docker image builds on arm64 and amd64, and the other images were only built on arm64. The VM tracks need Apple silicon.
 
 ```
 lab/
@@ -34,7 +34,7 @@ Everything the lab creates locally (evidence in `out/`, SSH keys, VM disks, venv
 | **Docker** (`lab.sh`) | Linux agents, servers and web UIs: Paseo, Hermes Agent, OpenClaw's gateway, Happy's CLI, hey-jarvis's pipeline | Xvfb (X11) and headless sway (Wayland) | Fastest to rebuild. No GPU, so no Hyprland. |
 | **Omarchy VM** (`omarchy-vm/`) | Omarchy and Hyprland plugins: hey-jarvis, omavoice, omarchy-voice | Real Hyprland on a virtio GPU, software rendered | The only way to see Hyprland-specific behaviour (focus, layer stacking, idle lock). |
 | **macOS VM** (`macos/`) | Mac apps: OpenClaw's Mac app, TapQ, usejarvis, JARVIS for Claude Code, Hermes desktop | The guest's real GUI session | Grants privacy permissions by writing TCC databases; only in a throwaway VM. |
-| **Android** (`android/`) | Android apps and mobile web clients: Operit, Happy | Emulator (swiftshader) | Microphone input was not solved in the reference lab; see the pitfalls. |
+| **Android** (`android/`) | Android apps and mobile web clients: Operit, Happy | Emulator (swiftshader) | Microphone input works on a Linux host with KVM, not on the reference Mac; see the pitfalls. |
 | **Local voice server** (`voice-server/`) | Any agent that expects OpenAI's Realtime or speech APIs | n/a | Runs natively on the Mac; reachable from every other track. |
 
 iOS apps would use Xcode's iOS Simulator; the reference lab couldn't get it running (see the pitfalls).
@@ -292,7 +292,7 @@ The full digests are in the Dockerfiles and scripts. Rolling package repositorie
 - An `osascript` that drives another app hangs on a hidden Automation prompt until you grant `AppleEvents:<bundle id>` with `tcc-grant`.
 
 **Android**
-- **The emulator's microphone** needs the host's microphone permission, which an agent-launched emulator doesn't have ("coreaudio: Could not initialize record"). The gRPC `injectAudio` path then crashed the emulator as soon as an app held the mic. To test voice: launch the emulator once from Terminal and grant it the mic, install BlackHole as the default input and play into it, or use a physical phone.
+- **The emulator's microphone** needs the host's microphone permission, which an agent-launched emulator doesn't have ("coreaudio: Could not initialize record"). The gRPC `injectAudio` path then crashed the emulator as soon as an app held the mic. To test voice: launch the emulator once from Terminal and grant it the mic, install BlackHole as the default input and play into it, or use a physical phone. On a Linux host with KVM it works without any of that (December 2026, Android 15 x86_64 image, which also runs arm64 apps slowly through translation): run the windowed emulator under Xvfb, without `-no-window`, because the headless build records silence. Set `QEMU_AUDIO_DRV`, `QEMU_AUDIO_IN_DRV` and `QEMU_AUDIO_OUT_DRV` to `pa`, start it with `-allow-host-audio -gpu swiftshader_indirect`, make a remapped PulseAudio null sink the default source, and run `adb emu avd hostmicon` after every boot. Capture sometimes stalls; restart Android's audio service (needs `adb root`) and discard that run.
 - `-no-window -gpu host` renders only black frames; use swiftshader.
 
 **iOS**

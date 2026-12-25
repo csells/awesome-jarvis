@@ -9,7 +9,8 @@ Retired, archived and discontinued projects that shaped real-life Jarvis. They'r
 - [01](https://github.com/openinterpreter/01) - Open Interpreter's voice interface for controlling computers from desktop, phone or ESP32, now dormant.
 - [Microsoft JARVIS](https://github.com/microsoft/JARVIS) - Code for HuggingGPT, the 2023 research system in which an LLM dispatches tasks to Hugging Face models.
 - [Humane AI Pin](https://fortune.com/2025/02/19/hp-humane-deal-ai-pin-shutting-down/) - Screenless AI wearable, bricked in February 2025 after HP bought Humane's assets.
-- [Limitless Pendant and Rewind](https://www.limitless.ai/) - Lifelogging memory products acquired by Meta in December 2025; new Pendant sales ended, Rewind capture shut down, and existing Pendant customers remain supported through 2026.
+- [OpenDots](https://github.com/CopilotKit/OpenDots) - Self-hosted workspace of AI coworkers with continuous browser voice calls, discontinued in November 2026 when CopilotKit merged it into OpenBot, whose server is closed.
+- [Limitless Pendant and Rewind](https://web.archive.org/web/20261201125321/https://www.limitless.ai/) - Lifelogging memory products acquired by Meta in December 2025; new Pendant sales ended, Rewind capture shut down, and existing Pendant customers remain supported through 2026.
 
 ## Components
 

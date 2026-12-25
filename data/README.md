@@ -1,6 +1,6 @@
 # Data Files
 
-Machine-readable data behind the list. The weekly [staleness check](../scripts/README.md) reads all three files.
+Machine-readable data behind the list. The weekly [staleness check](../scripts/README.md) reads all of these files.
 
 ## scorecard.json
 
@@ -10,11 +10,11 @@ One record per agent in the [scorecard](../README.md#scorecard), with when and a
 |---|---|
 | `name` | Agent name exactly as in the scorecard's first column |
 | `platform` | The scorecard's Platform column |
-| `repo` | GitHub `owner/name`, or `null` for commercial products |
-| `url` | The entry's link: the repository, or the vendor page for commercial products |
+| `repo` | GitHub `owner/name` |
+| `url` | The entry's link, normally the repository |
 | `section` | Where the entry lives in the readme, such as `Jarvis Agents › macOS` |
 | `scores` | `voice`, `handsFree`, `visual` and `oversight`, each `full` (●), `partial` (◐) or `none` (○) |
-| `tested` | `hands-on`, `partial`, `code` or `docs`, matching the Tested column |
+| `tested` | `hands-on`, `partial` or `code`, matching the Tested column |
 | `testedAt` | Date of the last test or review, `YYYY-MM-DD` |
 | `testedVersion` | Release tag, version or commit tested, or `null` if not recorded |
 | `tagPattern` | Optional regular expression that picks the relevant releases in a repository that tags several things (for example `^cli-` for Happy) |
@@ -23,6 +23,20 @@ One record per agent in the [scorecard](../README.md#scorecard), with when and a
 When you re-test an agent, update `testedAt` and `testedVersion` in the same pull request as the scorecard and [testing.md](../testing.md).
 
 An agent joins the re-test queue when its `testedAt` is more than 90 days old, or when its newest stable GitHub release is a major or minor bump over `testedVersion`. Pre-releases don't count: releases GitHub marks as pre-releases, and tags with a pre-release suffix such as `-beta`, `-rc`, `-alpha` or `+canary`. If `testedVersion` is a commit or `null`, the check compares against the newest stable release that existed on `testedAt`.
+
+## watchlist.json
+
+One record per [Watch List](../watch-list.md) entry, with when and at which version it was last tested. Watch List entries get no scorecard row, so this is where their test dates live.
+
+| Field | Meaning |
+|---|---|
+| `name` | Entry name exactly as in watch-list.md |
+| `repo` | GitHub `owner/name` as linked from watch-list.md |
+| `tested` | `hands-on` or `partial` if somebody ran it, `code` if it was only reviewed, or `null` if there is no recorded test |
+| `testedAt` | Date of that test or review, `YYYY-MM-DD`, or `null` when `tested` is `null` |
+| `testedVersion` | Release tag, version or commit tested, or `null` if not recorded |
+
+The staleness check flags an entry that has no record, that nobody has run (`code` or `null`), or whose `testedAt` is more than 90 days old. Update the record in the same pull request that adds, removes or re-tests an entry; a unit test checks that the names and repositories match watch-list.md.
 
 ## link-allowlist.json
 

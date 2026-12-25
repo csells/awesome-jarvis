@@ -3,10 +3,11 @@
 
 Runs five checks and prints a Markdown report:
 
-1. Dead links in README.md, blueprint.md, history.md, testing.md and methodology.md.
-2. Health of every GitHub repository linked from README.md (archived, moved, stale).
+1. Dead links in README.md, watch-list.md, blueprint.md, history.md, testing.md and methodology.md.
+2. Health of every GitHub repository linked from README.md and watch-list.md (archived, moved, stale).
 3. The re-test queue for scorecard agents (data/scorecard.json).
-4. Watch List review (promote and drop candidates).
+4. Watch List review (promote candidates, popular projects, and tests that are old or missing;
+   data/watchlist.json).
 5. Outstanding pull requests, including reference updates and submitted projects.
 
 With --publish it also keeps one GitHub issue labelled "staleness" in sync with the
@@ -41,8 +42,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LINK_FILES = ["README.md", "blueprint.md", "history.md", "testing.md", "methodology.md"]
+LINK_FILES = ["README.md", "watch-list.md", "blueprint.md", "history.md", "testing.md", "methodology.md"]
 MAIN_FILE = "README.md"
+WATCH_FILE = "watch-list.md"
 
 # The list's rules (contributing.md and methodology.md).
 STRICT_SECTIONS = {"Jarvis Agents", "Mission Control", "Watch List"}
@@ -54,7 +56,7 @@ WATCH_ACTIVE_DAYS = 90
 WATCH_MIN_CONTRIBUTORS = 2
 WATCH_MIN_COMMITS_EACH = 3
 WATCH_MIN_AGE_DAYS = 90  # about 3 months of history
-WATCH_DROP_DAYS = 183
+WATCH_MAX_STARS = 1000  # above this, a project is listed above the Watch List whatever it scores
 
 HTTP_TIMEOUT = 20
 HTTP_WORKERS = 8
@@ -77,7 +79,8 @@ CHECK_TITLES = {
 }
 SCORE_SYMBOLS = {"●": "full", "◐": "partial", "○": "none"}
 HALLMARK_COLUMNS = {"Voice": "voice", "Hands-free": "handsFree", "Visual": "visual", "Oversight": "oversight"}
-TESTED_LEVELS = {"hands-on", "partial", "code", "docs"}
+TESTED_LEVELS = {"hands-on", "partial", "code"}
+RAN_LEVELS = {"hands-on", "partial"}  # levels where somebody actually ran the agent
 
 # First path segments on github.com that are not repository owners.
 GITHUB_RESERVED = {
@@ -123,6 +126,11 @@ class Entry:
     subsection: str | None  # H3 heading
     line: int
     urls: list[str] = field(default_factory=list)
+    file: str = MAIN_FILE
+
+    @property
+    def where(self) -> str:
+        return f"{self.file}:{self.line}"
 
     @property
     def label(self) -> str:
@@ -218,6 +226,11 @@ def parse_entries(text: str) -> list[Entry]:
             continue
         entries.append(Entry(m.group(1).strip(), urls[0], h2, h3, n, urls))
     return entries
+
+
+def parse_watch_list(text: str) -> list[Entry]:
+    """List the entries of watch-list.md, whose H2 headings are the Watch List's subsections."""
+    return [Entry(e.name, e.url, WATCH_SECTION, e.section, e.line, e.urls, WATCH_FILE) for e in parse_entries(text)]
 
 
 def collect_link_locations(files: dict[str, str]) -> dict[str, list[Location]]:
@@ -510,7 +523,7 @@ def graphql(query: str) -> dict:
     return resp["data"]
 
 
-BASE_FIELDS = "nameWithOwner url isArchived createdAt pushedAt"
+BASE_FIELDS = "nameWithOwner url isArchived createdAt pushedAt stargazerCount"
 HISTORY_FIELDS = ("recent: history(since: {since}, first: 100{after}) {{ pageInfo {{ hasNextPage endCursor }} "
                   "nodes {{ author {{ email name user {{ login }} }} }} }}")
 RELEASE_FIELDS = (
@@ -637,36 +650,36 @@ def repo_findings(entries: list[Entry], repos: dict[str, dict | None], today: dt
 
             if repo is None:
                 add("missing", "Repository not found (deleted, renamed away or made private) "
-                               f"(README.md:{entry.line}).",
+                               f"({entry.where}).",
                     "Find the project's new home or remove the entry (retired projects go in history.md).")
                 continue
             if repo["nameWithOwner"].lower() != key.lower():
-                add("moved", f"Repository moved to {repo['nameWithOwner']} (README.md:{entry.line}).",
+                add("moved", f"Repository moved to {repo['nameWithOwner']} ({entry.where}).",
                     f"Update the link to {repo['url']}.")
             if repo.get("isArchived"):
-                add("archived", f"Repository is archived (README.md:{entry.line}).",
+                add("archived", f"Repository is archived ({entry.where}).",
                     "Remove the entry or move it to history.md.")
                 continue
             if entry.section == WATCH_SECTION:
-                continue  # staleness of Watch List entries is reported as a drop candidate
+                continue  # a quiet Watch List entry stays while it passes its regular re-test
             last = last_commit(repo)
             limit = STRICT_STALE_DAYS if entry.section in STRICT_SECTIONS else LENIENT_STALE_DAYS
             if last and (today - last).days > limit:
                 months = "6 months" if limit == STRICT_STALE_DAYS else "12 months"
                 add("stale", f"Last commit on the default branch was {last} ({(today - last).days} days ago); "
-                             f"the limit for {entry.section} is {months} (README.md:{entry.line}).",
-                    "Check whether it is still maintained; if not, move it to history.md or drop it.")
+                             f"the limit for {entry.section} is {months} ({entry.where}).",
+                    "Check that it still works. If it does, keep it and add an ignore; if not, move it to history.md or drop it.")
 
 
 def other_file_repo_findings(locations: dict[str, list[Location]], repos: dict[str, dict | None],
-                             readme_repos: set[str], report: Report) -> None:
-    """Existence and rename checks for GitHub repos linked only outside README.md."""
+                             listed_repos: set[str], report: Report) -> None:
+    """Existence and rename checks for GitHub repos linked only outside the README.md and watch-list.md entries."""
     for url, locs in sorted(locations.items()):
         ref = github_repo(url)
         if not ref:
             continue
         key = f"{ref[0]}/{ref[1]}"
-        if key.lower() in readme_repos:
+        if key.lower() in listed_repos:
             continue
         repo = repos.get(key)
         where = ", ".join(f"{loc.file}:{loc.line}" for loc in locs)
@@ -818,16 +831,15 @@ def watch_findings(entry: Entry, repo: dict | None, today: dt.date) -> list[Find
     out = []
     url = entry.url
     key = repo["nameWithOwner"].lower()
-    last = last_commit(repo)
-    if last and (today - last).days > WATCH_DROP_DAYS:
-        out.append(Finding("watch", f"watch:drop:{key}", entry.name, entry.label, url,
-                           f"Last commit {last} ({(today - last).days} days ago), over six months.",
-                           "Drop it from the Watch List (or move it to history.md if it mattered)."))
-        return out
     hist = ((repo.get("defaultBranchRef") or {}).get("target") or {}).get("recent") or {"nodes": []}
     authors = recent_authors(hist["nodes"])
     regulars = regular_authors(hist["nodes"])
     age = (today - parse_date(repo["createdAt"])).days
+    if repo.get("stargazerCount", 0) > WATCH_MAX_STARS:
+        out.append(Finding("watch", f"watch:stars:{key}", entry.name, entry.label, url,
+                           f"It has more than {WATCH_MAX_STARS:,} GitHub stars, too many for the Watch List.",
+                           "Move it to Jarvis Agents or Mission Control with the score it earned, whatever that is, and "
+                           "add its scorecard row (contributing.md)."))
     if len(regulars) >= WATCH_MIN_CONTRIBUTORS and age >= WATCH_MIN_AGE_DAYS:
         counts = ", ".join(f"{a} {n}" for a, n in sorted(authors.items(), key=lambda kv: (-kv[1], kv[0])))
         truncated = hist.get("pageInfo", {}).get("hasNextPage")
@@ -838,6 +850,48 @@ def watch_findings(entry: Entry, repo: dict | None, today: dt.date) -> list[Find
                            f"{age} days old.",
                            "Review it for promotion: run the methodology.md pipeline and, if it meets the bar, move it "
                            "to Jarvis Agents or Mission Control."))
+    return out
+
+
+def watch_test_findings(entry: Entry, record: dict | None, today: dt.date) -> list[Finding]:
+    """Flag a Watch List entry that nobody has run, or whose last run is over RETEST_DAYS old."""
+    ref = github_repo(entry.url)
+    key = "/".join(ref).lower() if ref else entry.url
+    update = "test it (methodology.md) and update its entry, testing.md and data/watchlist.json, or drop it."
+    if record is None:
+        return [Finding("watch", f"watch:untested:{key}", entry.name, entry.label, entry.url,
+                        "No test record in data/watchlist.json.", f"Add a record; if nobody has run it, {update}")]
+    if record["tested"] not in RAN_LEVELS:
+        problem = (f"Reviewed from code only, on {record['testedAt']}; nobody has run it."
+                   if record["tested"] else "Nobody has run it.")
+        return [Finding("watch", f"watch:untested:{key}", entry.name, entry.label, entry.url, problem,
+                        update.capitalize())]
+    tested_at = dt.date.fromisoformat(record["testedAt"])
+    age = (today - tested_at).days
+    if age > RETEST_DAYS:
+        at = f" at `{record['testedVersion']}`" if record.get("testedVersion") else ""
+        return [Finding("watch", f"watch:age:{key}", entry.name, entry.label, entry.url,
+                        f"Last run ({record['tested']}){at} on {tested_at}, {age} days ago; the limit is "
+                        f"{RETEST_DAYS} days.", "Re-" + update)]
+    return []
+
+
+def validate_watchlist(records: list[dict]) -> dict[str, dict]:
+    """Check data/watchlist.json and index it by lower-case "owner/name"."""
+    out: dict[str, dict] = {}
+    for w in records:
+        for f in ("name", "repo", "tested", "testedAt"):
+            if f not in w:
+                raise ScriptError(f"data/watchlist.json: {w.get('name', '?')} is missing {f}")
+        if w["tested"] is not None and w["tested"] not in TESTED_LEVELS:
+            raise ScriptError(f"data/watchlist.json: {w['name']} has unknown tested level {w['tested']!r}")
+        if (w["tested"] is None) != (w["testedAt"] is None):
+            raise ScriptError(f"data/watchlist.json: {w['name']} needs both tested and testedAt, or neither")
+        if w["testedAt"]:
+            dt.date.fromisoformat(w["testedAt"])
+        if w["repo"].lower() in out:
+            raise ScriptError(f"data/watchlist.json: {w['repo']} is listed twice")
+        out[w["repo"].lower()] = w
     return out
 
 
@@ -938,7 +992,7 @@ def render_report(report: Report) -> str:
         "# Staleness report",
         "",
         f"Checked {report.today} by `scripts/staleness.py` against the rules in methodology.md (Re-Verification). "
-        + (f"**{n} item{'s' if n != 1 else ''} need attention.** " if n else "**Nothing needs attention.** ")
+        + (f"**{n} {'items need' if n != 1 else 'item needs'} attention.** " if n else "**Nothing needs attention.** ")
         + (f"({len(report.ignored)} ignored.) " if report.ignored else "")
         + "Each weekly run rewrites this list, so fix items in pull requests and they drop off on the next run.",
     ]
@@ -1100,20 +1154,23 @@ def run_checks(root: Path, today: dt.date, only: list[str],
     readme = files.get(MAIN_FILE)
     if readme is None:
         raise ScriptError(f"{root / MAIN_FILE} not found")
-    entries = parse_entries(readme)
+    if WATCH_FILE not in files:
+        raise ScriptError(f"{root / WATCH_FILE} not found")
+    entries = parse_entries(readme) + parse_watch_list(files[WATCH_FILE])
     locations = collect_link_locations(files)
     agents = load_json(root / "data" / "scorecard.json")["agents"]
     validate_scorecard(agents)
+    watch_records = validate_watchlist(load_json(root / "data" / "watchlist.json")["entries"])
 
     # One GraphQL pass for every GitHub repository the checks need.
-    readme_repos = {f"{r[0]}/{r[1]}" for e in entries for u in e.urls if (r := github_repo(u))}
+    listed_repos = {f"{r[0]}/{r[1]}" for e in entries for u in e.urls if (r := github_repo(u))}
     wanted: dict[str, dict] = {}
     if "links" in only:
         for url in locations:
             if (r := github_repo(url)):
                 wanted.setdefault(f"{r[0]}/{r[1]}", {})
     if "repos" in only:
-        for key in readme_repos:
+        for key in listed_repos:
             wanted.setdefault(key, {})
     watch_entries = [e for e in entries if e.section == WATCH_SECTION]
     if "watch" in only:
@@ -1126,10 +1183,10 @@ def run_checks(root: Path, today: dt.date, only: list[str],
                 wanted.setdefault(a["repo"], {})["releases"] = True
     print(f"querying {len(wanted)} GitHub repositories", file=sys.stderr)
     repos = fetch_repos(wanted, today) if wanted else {}
-    readme_repo_keys = {k.lower() for k in readme_repos}
+    listed_repo_keys = {k.lower() for k in listed_repos}
 
     if "links" in only:
-        other_file_repo_findings(locations, repos, readme_repo_keys if "repos" in only else set(), report)
+        other_file_repo_findings(locations, repos, listed_repo_keys if "repos" in only else set(), report)
         http_urls = [u for u in locations if not github_repo(u)]
         allowlist = Allowlist.from_json(load_json(root / "data" / "link-allowlist.json"))
         gate = _HostGate(HTTP_PER_HOST)
@@ -1149,7 +1206,12 @@ def run_checks(root: Path, today: dt.date, only: list[str],
             if not r:
                 report.note("watch", f"{e.name} is not on GitHub ({e.url}); review it by hand.")
                 continue
-            report.findings.extend(watch_findings(e, repos.get(f"{r[0]}/{r[1]}"), today))
+            found = watch_findings(e, repos.get(f"{r[0]}/{r[1]}"), today)
+            report.findings.extend(found)
+            record = watch_records.pop(f"{r[0]}/{r[1]}".lower(), None)
+            report.findings.extend(watch_test_findings(e, record, today))
+        for w in watch_records.values():
+            report.note("watch", f"{w['name']} is in data/watchlist.json but not on the Watch List; remove its record.")
     if "prs" in only:
         pull_request_findings(repo, entries, report)
     return report

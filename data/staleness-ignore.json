@@ -2,19 +2,14 @@
   "$comment": "Findings from scripts/staleness.py to leave alone. Each entry needs the finding key (from the report's hidden fingerprint block) and a reason; 'until' (YYYY-MM-DD) is optional, and after that date the finding is reported again. See data/README.md.",
   "ignore": [
     {
+      "key": "watch:promote:daggerhashimoto/openclaw-nerve",
+      "reason": "Reviewed December 24 at v1.7.0 (bfab1d9): scores 1/1/2/2 and meets the Mission Control bar on oversight. Held for the data-loss fixes merged after 1.7.0 (upstream PR 674), no login by default and one human maintainer. Re-test the next release. See testing.md.",
+      "until": "2027-01-24"
+    },
+    {
       "key": "watch:promote:rayl15/openvision",
-      "reason": "Reviewed November16: iPad simulator and unsigned device builds pass; SDK startup blocks simulator runtime. Conditional Hermes approval code and partial visual/oversight remain. Physical iPad/signing and separate glasses paths are unqualified. Retain Watch List; no promotion. See lab/evidence/reverification-2026-11-12/assessment.md.",
-      "until": "2026-12-16"
-    },
-    {
-      "key": "watch:promote:dodaios/dodaios",
-      "reason": "Reviewed November16: actual Ask-mode managed run_shell wrote without a human card; provider switch reset policy and worker cancellation failed. Retain Watch List despite contributor trigger. See lab/evidence/reverification-2026-11-12/assessment.md.",
-      "until": "2026-12-16"
-    },
-    {
-      "key": "watch:promote:vierisid/jarvis",
-      "reason": "Reviewed November16: moved to Watch List; native onboarding failed authentication, current speech setup gated and oversight conditional. Earlier wake/interruption limits retained. See lab/evidence/reverification-2026-11-12/assessment.md.",
-      "until": "2026-12-16"
+      "reason": "Reviewed December 24 at v2.15.0 (e6bed12): scores 1/1/1/1 in the iOS Simulator. Voice approve, deny and stop work with Hermes 0.21.6 but its bridge fails with 1.0.3 and 1.1.0, it stops listening during longer tasks, and no physical iPhone or glasses were tested. Retain Watch List. See testing.md.",
+      "until": "2027-01-24"
     }
   ]
 }

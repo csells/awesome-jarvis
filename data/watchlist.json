@@ -1,0 +1,103 @@
+{
+  "$comment": "Watch List entries and when and at which version each was last tested. Keep in step with watch-list.md; see data/README.md.",
+  "entries": [
+    {
+      "name": "Jarvis for Omarchy",
+      "repo": "jburchel/omarchy-jarvis",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "0.1.1"
+    },
+    {
+      "name": "OpenLive",
+      "repo": "katipally/openlive",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "v0.5.1"
+    },
+    {
+      "name": "Bosun",
+      "repo": "virtengine/bosun",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "v0.43.2"
+    },
+    {
+      "name": "Nerve",
+      "repo": "daggerhashimoto/openclaw-nerve",
+      "tested": "hands-on",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v1.7.0"
+    },
+    {
+      "name": "Dodaios (formerly Personal Jarvis)",
+      "repo": "Dodaios/Dodaios",
+      "tested": "partial",
+      "testedAt": "2026-11-16",
+      "testedVersion": "71b63b8"
+    },
+    {
+      "name": "Jarvis × Codex",
+      "repo": "Big-Guan/jarvis-codex",
+      "tested": "partial",
+      "testedAt": "2026-12-25",
+      "testedVersion": "0.4.7"
+    },
+    {
+      "name": "Jarvis Vocal",
+      "repo": "sosoj92/jarvis-assistant-vocal",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "15f3f87"
+    },
+    {
+      "name": "OpenVision",
+      "repo": "rayl15/OpenVision",
+      "tested": "partial",
+      "testedAt": "2026-12-24",
+      "testedVersion": "v2.15.0"
+    },
+    {
+      "name": "omarchy-voice",
+      "repo": "wombatoperator/omarchy-voice",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "8ef9d60"
+    },
+    {
+      "name": "omavoice",
+      "repo": "baranskyi/omavoice",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "d91962f"
+    },
+    {
+      "name": "Omarvis",
+      "repo": "eliasstravik/omarvis",
+      "tested": "partial",
+      "testedAt": "2026-12-25",
+      "testedVersion": "9a77428"
+    },
+    {
+      "name": "WakeHermesClaw",
+      "repo": "yuga-hashimoto/openclaw-assistant",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "8562cea"
+    },
+    {
+      "name": "OpenClicky",
+      "repo": "jasonkneen/openclicky",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "e9eb06a"
+    },
+    {
+      "name": "TapQ",
+      "repo": "spaceamoeba-t/tapq",
+      "tested": "hands-on",
+      "testedAt": "2026-12-25",
+      "testedVersion": "ada0cbb"
+    }
+  ]
+}

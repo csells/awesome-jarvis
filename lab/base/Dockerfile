@@ -1,12 +1,13 @@
 # jarvis-lab-base — headless audio/display test bench for voice agents.
-# Ubuntu 24.04 arm64. No credentials are baked in; /root/.codex is a named
+# Ubuntu 24.04, arm64 or amd64. No credentials are baked in; /root/.codex is a named
 # volume (jarvis-lab-codex) mounted at run time.
 FROM ghcr.io/astral-sh/uv:0.12.19 AS uv
 
 FROM ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
 
 ARG NODE_VERSION=22.23.3
-ARG NODE_SHA256=a44aeb94849a299b22df10b9e622ec2f605c2183501bc40590705131de7c740f
+ARG NODE_SHA256_ARM64=a44aeb94849a299b22df10b9e622ec2f605c2183501bc40590705131de7c740f
+ARG NODE_SHA256_X64=df450af89261115ef9f9e3830c3eeb2cc9213b63c720b1af623cb5dcbe2e02de
 ARG CODEX_VERSION=0.157.1
 ARG CLAUDE_CODE_VERSION=2.1.283
 ARG PIPER_VERSION=1.8.0
@@ -35,8 +36,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Node 22 from the official tarball, checksum-verified.
-RUN curl -fsSL -o /tmp/node.tar.xz https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-arm64.tar.xz \
- && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
+RUN case "$(dpkg --print-architecture)" in \
+      arm64) arch=arm64 sha="${NODE_SHA256_ARM64}" ;; \
+      amd64) arch=x64 sha="${NODE_SHA256_X64}" ;; \
+      *) echo "unsupported architecture" >&2; exit 1 ;; \
+    esac \
+ && curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${arch}.tar.xz" \
+ && echo "${sha}  /tmp/node.tar.xz" | sha256sum -c - \
  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE \
  && rm /tmp/node.tar.xz && node --version
 
@@ -46,9 +52,9 @@ COPY --from=uv /uv /uvx /usr/local/bin/
 RUN npm install -g --no-fund --no-audit @openai/codex@${CODEX_VERSION} @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
  && npm cache clean --force && codex --version && claude --version
 
-# Lab Python env: Piper TTS + faster-whisper STT.
+# Lab Python env: Piper TTS + faster-whisper STT. Newer PyAV (19.1.0 tested) breaks faster-whisper 1.2.1.
 RUN uv venv -p /usr/bin/python3.12 /opt/lab/venv \
- && VIRTUAL_ENV=/opt/lab/venv uv pip install --no-cache "piper-tts==${PIPER_VERSION}" "faster-whisper==${FASTER_WHISPER_VERSION}"
+ && VIRTUAL_ENV=/opt/lab/venv uv pip install --no-cache "piper-tts==${PIPER_VERSION}" "faster-whisper==${FASTER_WHISPER_VERSION}" "av<17"
 
 # Voice + STT model baked in (no network needed at test time).
 RUN mkdir -p /opt/lab/voices /opt/lab/models \
