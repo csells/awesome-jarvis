@@ -56,6 +56,15 @@ The worker logs active, cached and peak GPU bytes after cleanup without recordin
 audio or transcript contents. This is a cache policy, not a hard process memory
 limit; active inference allocations can exceed the idle model footprint.
 
+On Linux, `bin/linux_parakeet.py` replaces the MLX worker and runs Parakeet through
+sherpa-onnx. It uses the int8 model on the CPU by default. For an NVIDIA GPU, install the
+sherpa-onnx CUDA wheel with its CUDA libraries on `LD_LIBRARY_PATH`, and set
+`PARAKEET_PROVIDER=cuda`, `PARAKEET_PRECISION=fp32` and `PARAKEET_ONNX_DIR` to the full-precision
+model. The worker warms up before serving and exits if CUDA did not load, because sherpa-onnx
+would otherwise fall back to the CPU. On a host with several GPUs, choose the card by UUID with
+`CUDA_VISIBLE_DEVICES`; device numbers can change between boots. The Pocket TTS engine takes
+`POCKET_DEVICE=cuda`.
+
 `GET /healthz` returns only `{ "ok": true }` or HTTP 503. `client.py status` gives authenticated component health and reservation ownership. Administrative recovery of an abandoned reservation is `client.py force-release`; it terminates that caller's audio.
 
 The supervisor restarts failed children, probes health every 30 seconds after a 150-second warmup allowance, and restarts a child after three failed probes. launchd restarts a failed supervisor. Logs are in `$VOICE_HOME/logs`, at most four 5 MiB files per logger. They can contain speech transcripts; the installation directory and log files are private. Access logs at the gateway are disabled, and keys are never deliberately logged.
